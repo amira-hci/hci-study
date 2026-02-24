@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1a1a2e;--muted:#6b7a8d;--border:#dde3ed;--bg:#f4f6fa;--white:#fff;--blue:#3d5a80;--green:#2d8653;--red:#c0392b;--radius:12px;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+  
+  /* LOGIN SCREEN */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#0f1b2d,#1a3a5c);padding:2rem;}
+  .login-card{background:var(--white);border-radius:22px;padding:3rem 2.5rem;max-width:420px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;}
+  .login-card .emblem{font-size:3rem;margin-bottom:1rem;}
+  .login-card h1{font-family:'DM Serif Display',serif;font-size:1.75rem;margin-bottom:.5rem;}
+  .login-card .subtitle{color:var(--muted);font-size:.9rem;margin-bottom:2rem;}
+  .field-label{display:block;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.4rem;text-align:left;}
+  .login-card input{width:100%;padding:.9rem 1.1rem;border:2px solid var(--border);border-radius:10px;font-size:1rem;font-family:'DM Sans',sans-serif;margin-bottom:1rem;}
+  .login-card input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(61,90,128,.1);}
+  .btn-login{width:100%;padding:1rem;background:var(--ink);color:white;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;transition:background .2s;}
+  .btn-login:hover{background:#2a2a45;}
+  .login-error{margin-top:.75rem;font-size:.85rem;color:var(--red);min-height:1.2em;}
+  
+  /* DASHBOARD */
+  #dashboardScreen{display:none;}
+  .topbar{background:var(--ink);color:white;padding:1.1rem 2rem;display:flex;align-items:center;gap:1rem;}
+  .topbar h1{font-family:'DM Serif Display',serif;font-size:1.4rem;font-weight:400;}
+  .topbar p{font-size:.8rem;opacity:.55;margin-top:.1rem;}
+  .topbar-badge{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:.3rem .8rem;border-radius:20px;font-size:.75rem;}
+  .btn-logout{margin-left:1rem;padding:.4rem 1rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:8px;color:white;font-size:.8rem;cursor:pointer;transition:background .2s;}
+  .btn-logout:hover{background:rgba(255,255,255,.2);}
+  .page{max-width:1100px;margin:0 auto;padding:2rem;}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+  .stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;}
+  .stat-card .label{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;}
+  .stat-card .number{font-family:'DM Serif Display',serif;font-size:2.2rem;color:var(--ink);line-height:1.1;margin-top:.25rem;}
+  .stat-card.ctrl .number{color:var(--blue);}
+  .stat-card.test .number{color:var(--green);}
+  .card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;margin-bottom:1.5rem;}
+  .card h2{font-size:1rem;font-weight:600;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;}
+  .card h2 .badge{font-size:.7rem;background:var(--bg);border:1px solid var(--border);padding:.15rem .5rem;border-radius:20px;color:var(--muted);font-weight:400;}
+  .form-row{display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;}
+  .field{display:flex;flex-direction:column;gap:.35rem;}
+  .field label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+  .field input{padding:.65rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-size:.9rem;font-family:'DM Sans',sans-serif;color:var(--ink);width:180px;}
+  .field input:focus{outline:none;border-color:var(--blue);}
+  .btn{padding:.65rem 1.25rem;border:none;border-radius:8px;font-size:.88rem;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;transition:all .2s;}
+  .btn-primary{background:var(--ink);color:white;}
+  .btn-primary:hover{background:#2a2a45;}
+  .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted);}
+  .btn-outline:hover{border-color:var(--ink);color:var(--ink);}
+  .btn-green{background:var(--green);color:white;}
+  .btn-green:hover{filter:brightness(1.1);}
+  .btn-blue{background:var(--blue);color:white;}
+  .btn-blue:hover{filter:brightness(1.1);}
+  .tbl-wrap{max-height:340px;overflow-y:auto;margin-top:1.25rem;border:1px solid var(--border);border-radius:8px;}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;}
+  thead th{background:var(--bg);padding:.6rem .9rem;text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;position:sticky;top:0;border-bottom:1px solid var(--border);}
+  tbody td{padding:.65rem .9rem;border-bottom:1px solid var(--border);color:var(--ink);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover td{background:#f8faff;}
+  .pill{display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.75rem;font-weight:600;text-transform:uppercase;}
+  .pill.control{background:#e8f0fe;color:var(--blue);}
+  .pill.test{background:#e6f4ec;color:var(--green);}
+  #searchResult{margin-top:1.25rem;padding:1rem;background:var(--bg);border-radius:8px;display:none;font-size:.9rem;}
+  #searchResult p{margin:.3rem 0;}
+  #searchResult strong{color:var(--blue);}
+  .alert{padding:.7rem 1rem;border-radius:8px;font-size:.85rem;margin-top:.75rem;}
+  .alert-green{background:#e6f4ec;color:#1a5c35;border-left:3px solid var(--green);}
+  .alert-red{background:#fef0ef;color:#7b1d1d;border-left:3px solid var(--red);}
+  .export-row{display:flex;gap:1rem;flex-wrap:wrap;}
+  @media(max-width:700px){.stats-row{grid-template-columns:1fr 1fr;}.form-row{flex-direction:column;}.field input{width:100%;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <span class="emblem">🔬</span>
+    <h1>Admin Login</h1>
+    <p class="subtitle">HCI Research Platform</p>
+    <label class="field-label">Username</label>
+    <input type="text" id="usernameInput" autocomplete="username" autofocus>
+    <label class="field-label">Password</label>
+    <input type="password" id="passwordInput" autocomplete="current-password">
+    <button class="btn-login" id="loginBtn">Login</button>
+    <p class="login-error" id="loginError"></p>
+  </div>
+</div>
+
+<!-- DASHBOARD SCREEN -->
+<div id="dashboardScreen">
+  <div class="topbar">
+    <div>
+      <h1>🔬 Research Admin Dashboard</h1>
+      <p>HCI AI Learning Study — Supabase Backend</p>
+    </div>
+    <span class="topbar-badge" id="liveStatus">Connecting…</span>
+    <button class="btn-logout" id="logoutBtn">Logout</button>
+  </div>
+
+  <div class="page">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="label">Total Students</div>
+        <div class="number" id="statTotal">—</div>
+      </div>
+      <div class="stat-card ctrl">
+        <div class="label">Control Group</div>
+        <div class="number" id="statCtrl">—</div>
+      </div>
+      <div class="stat-card test">
+        <div class="label">Test Group</div>
+        <div class="number" id="statTest">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Conversations</div>
+        <div class="number" id="statConv">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Generate Student IDs <span class="badge">Optional — students auto-register</span></h2>
+      <div class="form-row">
+        <div class="field">
+          <label>Study Prefix</label>
+          <input id="prefix" value="HCI2025" maxlength="10">
+        </div>
+        <div class="field">
+          <label>Number of students</label>
+          <input id="numStudents" type="number" value="20" min="2" max="200">
+        </div>
+        <button class="btn btn-primary" id="genBtn">Generate IDs</button>
+      </div>
+      <div id="genAlert"></div>
+      <div class="tbl-wrap" id="idTableWrap" style="display:none;">
+        <table>
+          <thead><tr><th>#</th><th>Student ID</th><th>Group</th><th>URL</th></tr></thead>
+          <tbody id="idTableBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:1rem;">
+        <button class="btn btn-green" id="dlCSV" style="display:none;">⬇ Download CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💬 Export Conversation Data <span class="badge">After the study</span></h2>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">
+        Download all student conversations for your analysis.
+      </p>
+      <div class="export-row">
+        <button class="btn btn-blue" id="expJSON">⬇ Export JSON (full data)</button>
+        <button class="btn btn-outline" id="expCSV">⬇ Export CSV (summary)</button>
+        <button class="btn btn-outline" id="refreshBtn">↻ Refresh Stats</button>
+      </div>
+      <div id="expAlert"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 Look Up Student</h2>
+      <div class="form-row">
+        <div class="field" style="flex:1;max-width:300px;">
+          <label>Student ID</label>
+          <input id="searchId" placeholder="HCI2025-A7K3" style="width:100%;">
+        </div>
+        <button class="btn btn-outline" id="searchBtn">Search</button>
+      </div>
+      <div id="searchResult"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="admin.js"></script>
+</body>
+</html>
